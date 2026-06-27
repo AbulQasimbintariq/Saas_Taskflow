@@ -12,6 +12,8 @@ import {
 import { CSS } from '@dnd-kit/utilities'
 import { TaskDetailModal } from '@/app/components/TaskDetailModal'
 
+
+
 type Task = {
     id: string
     title: string
@@ -91,6 +93,21 @@ export default function Dashboard() {
         })
     }, [])
 
+    const [inviteEmail, setInviteEmail] = useState('')
+
+    const inviteUser = async () => {
+        if (!inviteEmail || !teamId) return
+        const { error } = await supabase.from('profiles').insert({
+            email: inviteEmail,
+            team_id: teamId,
+            role: 'member',
+            id: crypto.randomUUID() // Dummy ID, user signup ke baad match hoga
+        })
+        if (error) alert(error.message)
+        else alert(`${inviteEmail} ko invite bhej diya. Usko signup karna hoga isi email se`)
+        setInviteEmail('')
+    }
+
     const loadTasks = async (tId: string) => {
         const { data } = await supabase.from('tasks').select('*').eq('team_id', tId).order('position')
         setTasks(data || [])
@@ -160,7 +177,13 @@ className = "text-sm underline" > Logout </button>
 placeholder = "Add new task..." className = "border rounded-lg px-3 py-2 w-72"
 onKeyDown = { e => e.key === 'Enter' && addTask() } />
     <button onClick={ addTask } className = "bg-black text-white px-4 rounded-lg" > Add </button>
+        </div> 
+    < div className = "flex gap-2 mb-4" >
+        <input value={ inviteEmail } onChange = { e => setInviteEmail(e.target.value) } placeholder = "Email to invite"
+className = "border rounded-lg px-3 py-2 w-72" />
+    <button onClick={ inviteUser } className = "bg-blue-600 text-white px-4 rounded-lg" > Invite </button>
         </div>
+       
 
         < DndContext sensors = { sensors } collisionDetection = { closestCenter } onDragEnd = { handleDragEnd } >
             <div className="flex gap-4 overflow-x-auto pb-4" >
